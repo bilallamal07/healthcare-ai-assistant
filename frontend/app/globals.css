@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+/* `dark:` utilities follow the resolved theme on <html data-theme="dark">,
+   not the OS setting — the inline script in app/layout.tsx resolves
+   Light / Dark / System into that attribute before first paint. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ============================================================
+   MedAssist — calm clinical design system (light)
+   "Modern" here means clean, calm, trustworthy, accessible, low cognitive
+   load — not trendy (see frontend/AGENTS.md). Components use semantic tokens
+   (bg-card, text-heading, border-line, text-medical/ai/success/warn/critical),
+   so the whole look is driven from here.
+
+   Two first-class themes. Light is the default; dark is selected by
+   data-theme="dark" on <html> (set before first paint by the inline script in
+   app/layout.tsx from the user's Light / Dark / System choice).
+
+   Light — every text token checked against white (#FFFFFF):
+     heading 17:1 · body 10:1 · muted 7.6:1 (AAA) · faint 4.8:1 (AA)
+     medical 5.2:1 · ai 5.5:1 · success 5.0:1 · warn 5.0:1 · critical 4.8:1
+   Dark — checked against card (#1E293B):
+     heading 13:1 · body 9.8:1 · muted 7.4:1 (AAA) · faint 5.3:1 (4.5:1 on inputs)
+     medical 5.8:1 · ai 7.9:1 · success 8.4:1 · warn 8.8:1 · critical 5.3:1
+   `medical-fill` / `critical-fill` are solid, theme-CONSTANT backgrounds for
+   clickable fills (buttons, badges, the chat bubble) — `medical` and `critical`
+   themselves lighten in dark mode so they stay legible as TEXT on dark cards,
+   which makes them too pale to pair with light text as a solid fill (a real bug
+   caught in dark mode: near-black text on a pale blue button read as "not very
+   visible" despite technically passing WCAG AA). `on-accent` (always white) is
+   the text colour for both fill tokens — use it instead of text-white.
+   Status colours mean something (critical / warn / success) — never reuse
+   them for branding or decoration.
+   ============================================================ */
+@theme {
+  --color-canvas: #f8fafc; /* page background */
+  --color-card: #ffffff; /* panels / surfaces */
+  --color-card-2: #f1f5f9; /* raised surface, hover, inputs */
+  --color-line: #e2e8f0; /* subtle borders */
+  --color-heading: #0f172a; /* primary text */
+  --color-body: #334155; /* secondary text */
+  --color-muted: #475569; /* labels, tertiary text */
+  --color-faint: #64748b; /* placeholders, hints (AA) */
+
+  --color-medical: #2563eb; /* primary action — blue (trust) */
+  --color-accent: #1d4ed8; /* primary hover / links */
+  --color-ai: #0f766e; /* AI-generated content — teal, text-safe */
+  --color-success: #15803d; /* saved / normal — green */
+  --color-warn: #b45309; /* caution — amber, text-safe */
+  --color-critical: #dc2626; /* critical — red */
+  --color-medical-fill: #2563eb; /* solid buttons/badges/chat bubble — constant */
+  --color-medical-fill-hover: #1d4ed8; /* hover state for the fill above */
+  --color-critical-fill: #dc2626; /* solid critical badge — constant */
+  --color-on-accent: #ffffff; /* text on medical-fill / critical-fill (always white; the fills above never lighten, so this never needs to flip) */
+
+  /* font: Inter (see app/layout.tsx) */
+  --font-sans: var(--font-inter);
+}
+
+:root {
+  color-scheme: light;
+}
+
+/* Dark theme: same roles, re-tuned for dark surfaces (values documented above).
+   Lighter accents so they stay readable as TEXT on dark cards; on-accent flips
+   to near-black so solid buttons keep their contrast. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #0f172a;
+  --color-card: #1e293b;
+  --color-card-2: #273449;
+  --color-line: #334155;
+  --color-heading: #f1f5f9;
+  --color-body: #cbd5e1;
+  --color-muted: #adbacd;
+  --color-faint: #8e9db1;
+  --color-medical: #60a5fa;
+  --color-accent: #93c5fd;
+  --color-ai: #2dd4bf;
+  --color-success: #4ade80;
+  --color-warn: #fbbf24;
+  --color-critical: #f87171;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  color: var(--color-body);
+  background: var(--color-canvas);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  line-height: 1.5;
+  /* Clinical legibility: unambiguous slashed zero + aligned tabular figures
+     so lab values, vitals, and doses read/scan without error.
+     Applied via Tailwind utilities — Lightning CSS strips a raw
+     `font-variant-numeric` declaration, but the utilities' var()-based
+     value survives compilation. */
+  @apply slashed-zero tabular-nums;
+}
+
+/* Calm, short transitions — state changes only, never decoration */
+button,
+a,
+input,
+select,
+textarea {
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+/* Thin scrollbars for long working sessions */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-heading) 30%, transparent) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-heading) 25%, transparent);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--color-heading) 45%, transparent);
+  background-clip: content-box;
+}
+
+/* Chrome panels: solid surface, no blur (kept as a utility so the class
+   name survives; blur was a dark-theme flourish) */
+@utility glass {
+  background: var(--color-card);
+}
+
+/* Subtle entrance for messages/cards */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@utility animate-rise {
+  animation: rise 0.18s ease-out both;
+}
+
+/* Shimmer skeletons for loading states */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+@utility skeleton {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-heading) 5%, transparent) 25%,
+    color-mix(in srgb, var(--color-heading) 10%, transparent) 37%,
+    color-mix(in srgb, var(--color-heading) 5%, transparent) 63%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

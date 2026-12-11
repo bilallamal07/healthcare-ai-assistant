@@ -1,0 +1,59 @@
+name: check
+
+# Runs the same scripts/check.sh you run locally: backend pytest, frontend
+# typecheck/lint, and the E2E suite (which self-cleans via DELETE /cases/{id}).
+#
+# Scope note: this only covers the case-creation flow, which is all the E2E
+# suite currently exercises. It can't cover analysis/chat/report generation —
+# those need mlx-vlm serving MedGemma, which is Apple Silicon + MLX only and
+# needs a ~16GB model download, neither of which a GitHub-hosted runner can do.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    # Ubuntu is fine: this job never touches MLX/mlx-vlm, and macOS runners
+    # cost ~10x the Actions minutes for no benefit here.
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Set up backend venv
+        run: |
+          python3 -m venv .venv
+          source .venv/bin/activate
+          pip install -r backend/requirements.txt
+
+      - name: Install frontend deps
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install Playwright's Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Run checks (pytest, typecheck, lint, E2E)
+        run: ./scripts/check.sh
+
+      - name: Upload Playwright trace on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-trace
+          path: frontend/test-results/
+          retention-days: 7

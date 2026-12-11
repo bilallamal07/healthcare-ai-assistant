@@ -1,0 +1,17 @@
+# MedAssist backend (FastAPI + SQLite)
+fastapi
+uvicorn[standard]
+aiosqlite
+pydantic
+python-multipart  # multipart file uploads
+PyMuPDF           # PDF text extraction (Step 2)
+python-docx       # DOCX text extraction (Step 2)
+openai            # calls the mlx-vlm server (Step 3 analysis)
+pydicom           # DICOM parsing / DICOM->PNG (Step 3)
+numpy             # DICOM pixel normalization (Step 3)
+Pillow            # image writing for DICOM->PNG (Step 3)
+
+# dev / test
+pytest
+pytest-asyncio
+httpx

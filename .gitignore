@@ -1,0 +1,68 @@
+# ============================================================
+# Patient data / PHI — NEVER commit (security)
+# ============================================================
+backend/storage/
+storage/
+backend/medassist.db
+*.db
+*.sqlite
+*.sqlite3
+*.dcm
+
+# ============================================================
+# Secrets / environment
+# ============================================================
+.env
+.env.*
+!.env.example
+frontend/.env.local
+
+# ============================================================
+# Python
+# ============================================================
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ============================================================
+# Node / Next.js
+# ============================================================
+node_modules/
+.next/
+out/
+npm-debug.log*
+yarn-error.log*
+
+# ============================================================
+# Exercise dataset (third-party, educational use only): not redistributed.
+# Download it into backend/exercises-dataset/ locally (see README).
+# ============================================================
+backend/exercises-dataset/
+._*
+
+# ============================================================
+# Model weights / caches (never in-repo; live in HF cache)
+# ============================================================
+*.safetensors
+*.gguf
+
+# ============================================================
+# Tooling / test artifacts
+# ============================================================
+.playwright-mcp/
+frontend/test-results/
+frontend/playwright-report/
+coverage/
+
+# ============================================================
+# OS / editor
+# ============================================================
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
